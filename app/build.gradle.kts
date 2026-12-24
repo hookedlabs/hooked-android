@@ -13,7 +13,7 @@ val buildNumber = providers.gradleProperty("hooked.versionCode").orNull?.toInt()
         commandLine("git", "rev-list", "--count", "HEAD")
         isIgnoreExitValue = true
     }.standardOutput.asText.get().trim().toIntOrNull()
-        ?.plus(rootProject.file("../build-offset").readText().trim().toInt())
+        ?.plus(rootProject.file("build-offset").readText().trim().toInt())
 }.getOrNull()
 val buildName = providers.gradleProperty("hooked.versionName").orNull
 val keystoreFile = providers.environmentVariable("HOOKED_KEYSTORE_FILE").orNull

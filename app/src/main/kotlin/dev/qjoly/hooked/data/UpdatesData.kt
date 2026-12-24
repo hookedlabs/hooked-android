@@ -92,15 +92,19 @@ data class UpdatesAnswer(
     val releases: List<ReleaseBuild> = emptyList(),
 ) {
     companion object {
-        fun of(j: JsonElement?) = UpdatesAnswer(
-            latest = j["latest"].obj?.let(LatestBuild::of),
+        // The app's own builds come from hookedlabs/hooked-android, under `apps.android`. A service
+        // from before the split has none: its top-level `latest` and `releases` are the app's.
+        fun of(j: JsonElement?) = of(j, j["apps"]["android"].takeIf { it.obj != null } ?: j)
+
+        private fun of(j: JsonElement?, app: JsonElement?) = UpdatesAnswer(
+            latest = app["latest"].obj?.let(LatestBuild::of),
             server = j["server"].obj?.let(ServerBuild::of),
             // Three states: the lenient `bool` read turns a missing value into false and loses "unknown".
             serverBehind = (j["serverBehind"] as? JsonPrimitive)?.booleanOrNull,
             checkedAt = j["checkedAt"].dbl?.toLong(),
-            error = j["error"].text,
+            error = app["error"].text ?: j["error"].text,
             // A missing, null or malformed list is an empty one, and a bad entry only loses itself.
-            releases = j["releases"].arr.mapNotNull(ReleaseBuild::of),
+            releases = app["releases"].arr.mapNotNull(ReleaseBuild::of),
         )
     }
 }

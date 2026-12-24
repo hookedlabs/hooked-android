@@ -1,6 +1,7 @@
 # hooked for Android tablets
 
-A native Jetpack Compose client for hooked, ported from `desktop`: same design system (six
+A native Jetpack Compose client for [hooked](https://github.com/hookedlabs/hooked), ported from its
+desktop app: same design system (six
 colour schemes, light/dark, round or square corners, Inter and JetBrains Mono, Lucide icons) and
 the same screens. It talks to the hooked service over the HTTP API and event streams the web
 dashboard uses.
@@ -33,7 +34,7 @@ Hover-only controls of rune are always visible or behind a long press.
 
 ## Build
 
-mise brings Java and the Android SDK for these tasks; nothing else to install. From the repo root:
+mise brings Java and the Android SDK for these tasks; nothing else to install:
 
 ```sh
 mise run android
@@ -64,3 +65,18 @@ Access gives a one-time pairing code (single use, 15 minutes): the app trades it
 kept encrypted with a key of the Android Keystore and sent as `Authorization: Bearer …` on every
 request and event stream. A 401 says to enter the token in Settings → Server; a hooked too old to
 know codes (404) asks to update it or to enter a token instead.
+
+## Releases
+
+Every merge to `main` is built and published to the rolling `edge` pre-release, and kept as a
+`build-<N>` release (the last 20). `edge` also holds `manifest.json` and `index.json`, which the
+hooked service reads (`HOOKED_ANDROID_REPO`, default `hookedlabs/hooked-android`) and relays to the
+app under `apps.android` of `GET /api/updates`.
+
+The build number `N` is the commit count plus the number in `build-offset`. It is the APK's
+`versionCode`, so it only grows along `main`. The offset starts above the last build made when the
+app still lived in hookedlabs/hooked: never lower it, or Android refuses the update.
+
+The pre-release signing key is a repository secret (`ANDROID_KEYSTORE_BASE64`,
+`ANDROID_KEYSTORE_PASSWORD`, alias `hooked`). Without it, the runner's throwaway key signs the APK,
+and Android does not install it over a previous build.

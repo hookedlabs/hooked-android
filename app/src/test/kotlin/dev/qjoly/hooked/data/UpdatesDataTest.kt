@@ -46,6 +46,29 @@ class UpdatesDataTest {
         assertNull(a.error)
     }
 
+    @Test fun `the app's own builds are read under apps android`() {
+        val a = UpdatesAnswer.of(
+            Json.parseToJsonElement(
+                """
+                {
+                  "latest": { "commit": "desktop", "build": 1700, "builtAt": 1764530000, "assets": {} },
+                  "releases": [{ "tag": "build-1700", "build": 1700, "commit": "desktop", "builtAt": 1764530000, "assets": {} }],
+                  "serverBehind": false,
+                  "apps": { "android": {
+                    "latest": { "commit": "a1b2c3d", "build": 1625, "builtAt": 1764530000, "assets": {} },
+                    "releases": [], "error": "GitHub answered 404"
+                  } }
+                }
+                """,
+            ),
+        )
+        assertEquals("a1b2c3d", a.latest!!.commit)
+        assertEquals(1625L, a.latest!!.build)
+        assertTrue(a.releases.isEmpty())
+        assertEquals("GitHub answered 404", a.error)
+        assertEquals(false, a.serverBehind)
+    }
+
     @Test fun `missing and null fields never fail the read`() {
         val none = UpdatesAnswer.of(Json.parseToJsonElement("""{"latest":null,"server":null,"serverBehind":null,"error":"offline"}"""))
         assertNull(none.latest)
